@@ -1,0 +1,30 @@
+name: Compilar mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: mio
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'zulu'
+      - name: Compilar
+        run: |
+          git clone https://github.com/CleanroomMC/ForgeDevEnv base
+          cd base
+          git checkout 396d6293a527d40cf3d98c45abdf06a1ee90c57b
+          rm -rf src
+          unzip -o ../mio/economia.zip
+          sed -i -e 's/^mod_id = .*/mod_id = economia/' -e 's/^mod_name = .*/mod_name = Economia/' -e 's/^root_package = .*/root_package = com.ejemplo/' -e 's/^use_tags = .*/use_tags = false/' -e 's/^enable_junit_testing = .*/enable_junit_testing = false/' gradle.properties
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-economia
+          path: |
+            base/build/libs/*.jar
+            !base/build/libs/*-dev*.jar
+            !base/build/libs/*-sources.jar
